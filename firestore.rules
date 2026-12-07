@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default safety net: deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function isValidNews(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'summary']) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 300 &&
+        data.category is string && data.category.size() > 0 && data.category.size() <= 100 &&
+        data.summary is string && data.summary.size() <= 2000 &&
+        (!('content' in data) || (data.content is string && data.content.size() <= 200000)) &&
+        (!('status' in data) || (data.status in ['draft', 'published'])) &&
+        (!('blocks' in data) || (data.blocks is list && data.blocks.size() <= 100)) &&
+        (!('featuredImageCaption' in data) || (data.featuredImageCaption is string && data.featuredImageCaption.size() <= 500)) &&
+        (!('revision' in data) || (data.revision is int || data.revision is float));
+    }
+
+    // Settings (Main Madrasah Identity & Logo)
+    match /settings/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(docId);
+    }
+
+    // News Articles
+    match /news/{newsId} {
+      allow read: if true;
+      allow create, update: if isValidId(newsId) && isValidNews(request.resource.data);
+      allow delete: if isValidId(newsId);
+    }
+
+    // Announcements
+    match /announcements/{annId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(annId);
+    }
+
+    // Agenda Events
+    match /agenda/{agendaId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(agendaId);
+    }
+
+    // Teachers
+    match /teachers/{teacherId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(teacherId);
+    }
+
+    // Organizational Structure (Struktur Organisasi)
+    match /org_structure/{memberId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(memberId);
+    }
+
+    // Gallery Photos
+    match /gallery/{photoId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(photoId);
+    }
+
+    // Achievements
+    match /achievements/{achId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(achId);
+    }
+
+    // Facilities
+    match /facilities/{facId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(facId);
+    }
+
+    // Downloads & Documents
+    match /downloads/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(docId);
+    }
+
+    // FAQs
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(faqId);
+    }
+
+    // SPMB Applications (Pendaftaran Santri Baru)
+    match /spmb_applications/{appId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(appId);
+    }
+
+    // Testimoni Santri, Alumni & Wali Santri
+    match /testimonials/{testiId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(testiId);
+    }
+
+    // Video Kegiatan & Profil Madrasah
+    match /videos/{videoId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(videoId);
+    }
+
+    // Program Unggulan
+    match /programs/{progId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(progId);
+    }
+
+    // Peminatan Akademik
+    match /academic_majors/{majorId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(majorId);
+    }
+
+    // Dokumen Legalitas
+    match /legal_docs/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(docId);
+    }
+
+    // Sejarah Pendirian & Milestones
+    match /history_milestones/{histId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(histId);
+    }
+
+    // Tujuan Pokok Pendidikan
+    match /educational_goals/{goalId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(goalId);
+    }
+
+    // Struktur Kurikulum Merdeka Plus
+    match /curriculum/{currId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(currId);
+    }
+
+    // Ekstrakurikuler
+    match /extracurriculars/{ekskulId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(ekskulId);
+    }
+
+    // Alumni Highlights
+    match /alumni_highlights/{almId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(almId);
+    }
+
+    // Tracer Study Alumni
+    match /tracer_studies/{tracerId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(tracerId);
+    }
+
+    // Metadata Sinkronisasi & Tombstone Lintas Perangkat
+    match /_metadata/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isValidId(docId);
+    }
+  }
+}
+

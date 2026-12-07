@@ -1,0 +1,284 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Pengaturan utama identitas madrasah, logo, hero banner, dan kontak",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string", "maxLength": 200 },
+        "tagline": { "type": "string", "maxLength": 300 },
+        "nsm": { "type": "string", "maxLength": 50 },
+        "npsn": { "type": "string", "maxLength": 50 },
+        "accreditation": { "type": "string", "maxLength": 50 },
+        "address": { "type": "string", "maxLength": 500 },
+        "city": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "maxLength": 100 },
+        "whatsapp": { "type": "string", "maxLength": 50 },
+        "headmasterName": { "type": "string", "maxLength": 150 },
+        "headmasterTitle": { "type": "string", "maxLength": 150 },
+        "headmasterPhotoUrl": { "type": "string", "maxLength": 2000000 },
+        "heroImageUrl": { "type": "string", "maxLength": 2000000 },
+        "logoUrl": { "type": "string", "maxLength": 2000000 },
+        "greetingText": { "type": "string", "maxLength": 5000 },
+        "spmbYear": { "type": "string", "maxLength": 20 },
+        "spmbStatus": { "type": "string", "maxLength": 50 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["schoolName"]
+    },
+    "NewsItem": {
+      "title": "NewsItem",
+      "description": "Artikel warta dan kegiatan madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 50000 },
+        "author": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 50 },
+        "readTime": { "type": "string", "maxLength": 50 },
+        "featuredImage": { "type": "string", "maxLength": 2000000 },
+        "featuredImageCaption": { "type": "string", "maxLength": 500 },
+        "featuredImageStoragePath": { "type": "string", "maxLength": 300 },
+        "blocks": { "type": "array" },
+        "status": { "type": "string", "maxLength": 20 },
+        "tags": { "type": "array" },
+        "views": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "revision": { "type": "number" }
+      },
+      "required": ["title", "category", "summary"]
+    },
+    "AnnouncementItem": {
+      "title": "AnnouncementItem",
+      "description": "Pengumuman dan edaran resmi madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 50 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "author": { "type": "string", "maxLength": 100 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachmentSize": { "type": "string", "maxLength": 50 },
+        "isImportant": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["title", "content"]
+    },
+    "AgendaEvent": {
+      "title": "AgendaEvent",
+      "description": "Agenda dan kalender kegiatan madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 300 },
+        "startDate": { "type": "string", "maxLength": 50 },
+        "endDate": { "type": "string", "maxLength": 50 },
+        "time": { "type": "string", "maxLength": 50 },
+        "location": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "targetAudience": { "type": "string", "maxLength": 150 }
+      },
+      "required": ["title", "startDate", "category"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Data profil dewan guru dan tenaga kependidikan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "name": { "type": "string", "maxLength": 150 },
+        "title": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 150 },
+        "department": { "type": "string", "maxLength": 100 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "education": { "type": "string", "maxLength": 150 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "photoUrl": { "type": "string", "maxLength": 2000000 }
+      },
+      "required": ["name", "subject", "department"]
+    },
+    "AchievementItem": {
+      "title": "AchievementItem",
+      "description": "Prestasi santri dan madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 300 },
+        "recipient": { "type": "string", "maxLength": 200 },
+        "level": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 100 },
+        "year": { "type": "number" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "certificateNumber": { "type": "string", "maxLength": 100 },
+        "imageUrl": { "type": "string", "maxLength": 2000000 }
+      },
+      "required": ["title", "recipient", "level"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Foto dokumentasi kegiatan dan fasilitas madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 50 },
+        "imageUrl": { "type": "string", "maxLength": 2000000 },
+        "description": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["title", "imageUrl", "category"]
+    },
+    "DownloadItem": {
+      "title": "DownloadItem",
+      "description": "Berkas dan dokumen unduhan madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 50 },
+        "fileSize": { "type": "string", "maxLength": 50 },
+        "fileFormat": { "type": "string", "maxLength": 20 },
+        "downloadCount": { "type": "number" },
+        "description": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["title", "category"]
+    },
+    "FAQItem": {
+      "title": "FAQItem",
+      "description": "Tanya jawab pertanyaan umum madrasah",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "question": { "type": "string", "maxLength": 500 },
+        "answer": { "type": "string", "maxLength": 5000 },
+        "category": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["question", "answer", "category"]
+    },
+    "SPMBApplication": {
+      "title": "SPMBApplication",
+      "description": "Pendaftaran calon santri baru",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 100 },
+        "registrationNumber": { "type": "string", "maxLength": 50 },
+        "fullName": { "type": "string", "maxLength": 150 },
+        "nisn": { "type": "string", "maxLength": 50 },
+        "schoolOrigin": { "type": "string", "maxLength": 200 },
+        "programChoice": { "type": "string", "maxLength": 100 },
+        "track": { "type": "string", "maxLength": 100 },
+        "parentName": { "type": "string", "maxLength": 150 },
+        "parentPhone": { "type": "string", "maxLength": 50 },
+        "address": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "maxLength": 50 },
+        "submittedAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["fullName", "parentPhone", "schoolOrigin"]
+    }
+  },
+  "firestore": {
+    "/settings/main": {
+      "schema": "SiteSettings",
+      "description": "Dokumen tunggal pengaturan utama identitas madrasah"
+    },
+    "/news/{newsId}": {
+      "schema": "NewsItem",
+      "description": "Koleksi warta dan berita kegiatan madrasah"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "AnnouncementItem",
+      "description": "Koleksi pengumuman dan surat edaran madrasah"
+    },
+    "/agenda/{agendaId}": {
+      "schema": "AgendaEvent",
+      "description": "Koleksi jadwal agenda dan acara madrasah"
+    },
+    "/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Koleksi data guru dan tenaga kependidikan"
+    },
+    "/achievements/{achievementId}": {
+      "schema": "AchievementItem",
+      "description": "Koleksi prestasi santri dan madrasah"
+    },
+    "/gallery/{galleryId}": {
+      "schema": "GalleryItem",
+      "description": "Koleksi galeri foto kegiatan santri dan sarana"
+    },
+    "/downloads/{downloadId}": {
+      "schema": "DownloadItem",
+      "description": "Koleksi dokumen dan berkas unduhan"
+    },
+    "/faqs/{faqId}": {
+      "schema": "FAQItem",
+      "description": "Koleksi tanya jawab dan bantuan FAQ"
+    },
+    "/spmb_applications/{applicationId}": {
+      "schema": "SPMBApplication",
+      "description": "Koleksi pendaftaran santri baru SPMB"
+    },
+    "/facilities/{facilityId}": {
+      "schema": "FacilityItem",
+      "description": "Koleksi sarana dan prasarana madrasah"
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": "TestimonialItem",
+      "description": "Koleksi testimoni santri, wali santri, dan alumni"
+    },
+    "/videos/{videoId}": {
+      "schema": "VideoItem",
+      "description": "Koleksi tautan video YouTube profil dan kegiatan"
+    },
+    "/programs/{programId}": {
+      "schema": "FeaturedProgram",
+      "description": "Koleksi program unggulan madrasah"
+    },
+    "/academic_majors/{majorId}": {
+      "schema": "AcademicMajor",
+      "description": "Koleksi jurusan dan peminatan akademik"
+    },
+    "/legal_docs/{docId}": {
+      "schema": "LegalDocument",
+      "description": "Koleksi dokumen legalitas madrasah"
+    },
+    "/history_milestones/{milestoneId}": {
+      "schema": "HistoryMilestone",
+      "description": "Koleksi tonggak sejarah pendirian madrasah"
+    },
+    "/educational_goals/{goalId}": {
+      "schema": "EducationalGoal",
+      "description": "Koleksi tujuan pokok pendidikan madrasah"
+    },
+    "/curriculum/{curriculumId}": {
+      "schema": "CurriculumStructure",
+      "description": "Koleksi struktur kurikulum merdeka plus"
+    },
+    "/extracurriculars/{extracurricularId}": {
+      "schema": "ExtracurricularItem",
+      "description": "Koleksi ekstrakurikuler santri"
+    },
+    "/alumni_highlights/{highlightId}": {
+      "schema": "AlumniHighlight",
+      "description": "Koleksi profil alumni berprestasi"
+    },
+    "/tracer_studies/{tracerId}": {
+      "schema": "TracerStudyEntry",
+      "description": "Koleksi data tracer study alumni"
+    },
+    "/_metadata/{docId}": {
+      "schema": "Metadata",
+      "description": "Koleksi metadata sinkronisasi dan tombstones lintas perangkat"
+    }
+  }
+}

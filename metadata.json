@@ -1,0 +1,8 @@
+{
+  "name": "MA Abu AMR Pasuruan - Website Resmi",
+  "description": "Website resmi Madrasah Aliyah Abu Amr Pasuruan. Unggul dalam Imtaq dan Iptek, berkarakter Islami, berprestasi nasional, dan siap mengabdi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
