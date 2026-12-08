@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { SiteSettings } from '../../types';
+import { getDisplaySchoolName } from '../../utils/defaultAssets';
 
 interface Props {
   settings: SiteSettings;
@@ -138,10 +139,9 @@ const calculateServiceStatus = (forcedMode?: 'online' | 'away' | 'auto'): Servic
 };
 
 export const FloatingWhatsApp: React.FC<Props> = ({ settings, forceStatus = 'auto' }) => {
+  const schoolDisplay = getDisplaySchoolName(settings);
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState(
-    'Assalamu’alaikum Panitia SPMB MA Az Zahrah, mohon rincian informasi biaya pendaftaran, uang pangkal/gedung, serta SPP bulanan untuk calon murid baru.'
-  );
+  const [selectedMessage, setSelectedMessage] = useState('');
   const [customInput, setCustomInput] = useState('');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [statusInfo, setStatusInfo] = useState<ServiceStatusInfo>(() => calculateServiceStatus(forceStatus));
@@ -204,7 +204,8 @@ export const FloatingWhatsApp: React.FC<Props> = ({ settings, forceStatus = 'aut
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const messageToSend = customInput.trim() || selectedMessage;
+  const defaultMessage = `Assalamu’alaikum Panitia SPMB ${schoolDisplay}, mohon rincian informasi biaya pendaftaran, uang pangkal/gedung, serta SPP bulanan untuk calon murid baru.`;
+  const messageToSend = customInput.trim() || selectedMessage || defaultMessage;
   const whatsappHref = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(messageToSend)}`;
 
   const templates = [
@@ -214,7 +215,7 @@ export const FloatingWhatsApp: React.FC<Props> = ({ settings, forceStatus = 'aut
       shortLabel: 'Biaya Pendaftaran',
       icon: '💰',
       isPopular: true,
-      text: 'Assalamu’alaikum Panitia SPMB MA Az Zahrah, mohon rincian informasi biaya pendaftaran, uang pangkal/gedung, serta SPP bulanan untuk calon murid baru.'
+      text: defaultMessage
     },
     {
       id: 'spmb',
@@ -222,7 +223,7 @@ export const FloatingWhatsApp: React.FC<Props> = ({ settings, forceStatus = 'aut
       shortLabel: 'Syarat & Alur SPMB',
       icon: '🎓',
       isPopular: false,
-      text: `Halo Panitia SPMB MA Az Zahrah, saya ingin menanyakan alur pendaftaran, persyaratan berkas, dan jadwal tes seleksi murid baru tahun ajaran ${settings.spmbYear || '2027/2028'}.`
+      text: `Halo Panitia SPMB ${schoolDisplay}, saya ingin menanyakan alur pendaftaran, persyaratan berkas, dan jadwal tes seleksi murid baru tahun ajaran ${settings.spmbYear || '2027/2028'}.`
     },
     {
       id: 'tahfidz',
@@ -230,7 +231,7 @@ export const FloatingWhatsApp: React.FC<Props> = ({ settings, forceStatus = 'aut
       shortLabel: 'Beasiswa Tahfidz',
       icon: '📖',
       isPopular: false,
-      text: 'Assalamu’alaikum, mohon informasi mengenai kuota dan persyaratan beasiswa Tahfidzul Qur’an (kategori juz) di MA Az Zahrah.'
+      text: `Assalamu’alaikum, mohon informasi mengenai kuota dan persyaratan beasiswa Tahfidzul Qur’an (kategori juz) di ${schoolDisplay}.`
     },
     {
       id: 'riset',

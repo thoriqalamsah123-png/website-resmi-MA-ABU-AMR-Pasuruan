@@ -4,6 +4,7 @@ import { NewsItem } from '../types';
 import { StorageService } from '../services/storageService';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { ArticleBlocksRenderer } from '../utils/articleBlocks';
+import { getDisplaySchoolName } from '../utils/defaultAssets';
 
 interface Props {
   slug: string;
@@ -71,8 +72,9 @@ export const NewsDetailPage: React.FC<Props> = ({ slug, onNavigate }) => {
     .sort((a, b) => (a.category === newsItem.category ? -1 : b.category === newsItem.category ? 1 : 0))
     .slice(0, 3);
 
+  const schoolDisplay = getDisplaySchoolName(StorageService.getSettings());
   const shareText = encodeURIComponent(
-    `${newsItem.title} - Baca selengkapnya di MA Az Zahrah Kota Pasuruan: ${
+    `${newsItem.title} - Baca selengkapnya di ${schoolDisplay}: ${
       typeof window !== 'undefined' ? window.location.href : ''
     }`
   );

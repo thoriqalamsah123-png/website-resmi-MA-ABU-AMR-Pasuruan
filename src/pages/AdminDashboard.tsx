@@ -5833,14 +5833,14 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                       Pasang di Blogger (Tata Letak &gt; Tambah Gadget HTML/JavaScript) agar pembaca blogspot dapat kembali ke website resmi:
                     </p>
                     <code className="block p-1.5 bg-[#F4F5F7] rounded text-[#141923] text-[9px] overflow-x-auto whitespace-pre">
-                      {`<a href="${window.location.origin}" target="_blank" style="display:inline-block;padding:10px 18px;background:#13294B;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">🏛️ Kunjungi Website Resmi MA Az Zahrah</a>`}
+                      {`<a href="${window.location.origin}" target="_blank" style="display:inline-block;padding:10px 18px;background:#13294B;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">🏛️ Kunjungi Website Resmi ${getDisplaySchoolName(schoolSettings)}</a>`}
                     </code>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => {
-                      const code = `<a href="${window.location.origin}" target="_blank" style="display:inline-block;padding:10px 18px;background:#13294B;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">🏛️ Kunjungi Website Resmi MA Az Zahrah</a>`;
+                      const code = `<a href="${window.location.origin}" target="_blank" style="display:inline-block;padding:10px 18px;background:#13294B;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">🏛️ Kunjungi Website Resmi ${getDisplaySchoolName(schoolSettings)}</a>`;
                       navigator.clipboard.writeText(code);
                       setCopiedBloggerCode(true);
                       setTimeout(() => setCopiedBloggerCode(false), 3000);

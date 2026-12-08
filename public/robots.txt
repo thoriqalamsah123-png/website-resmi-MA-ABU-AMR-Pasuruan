@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://ma-abu-amr-pasuruan.vercel.app/sitemap.xml

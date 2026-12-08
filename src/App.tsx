@@ -45,10 +45,23 @@ export default function App() {
     return () => window.removeEventListener('ma_azzahrah_data_updated', handleDataUpdate);
   }, []);
 
-  // Keep browser tab title synchronized with updated school identity
+  // Keep browser tab title and runtime meta tags synchronized with updated school identity
   useEffect(() => {
     if (settings.schoolName) {
-      document.title = `${settings.schoolName} - Website Resmi`;
+      const fullTitle = `${settings.schoolName} - Website Resmi`;
+      const desc = `Website resmi ${settings.schoolName}. Unggul dalam Imtaq dan Iptek, berkarakter Islami, berprestasi nasional, dan siap mengabdi.`;
+      document.title = fullTitle;
+
+      const updateMeta = (selector: string, content: string) => {
+        const el = document.querySelector(selector);
+        if (el) el.setAttribute('content', content);
+      };
+      updateMeta('meta[name="description"]', desc);
+      updateMeta('meta[property="og:title"]', fullTitle);
+      updateMeta('meta[property="og:description"]', desc);
+      updateMeta('meta[property="og:site_name"]', settings.schoolName);
+      updateMeta('meta[name="twitter:title"]', fullTitle);
+      updateMeta('meta[name="twitter:description"]', desc);
     }
   }, [settings.schoolName]);
 
