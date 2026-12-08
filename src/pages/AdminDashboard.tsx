@@ -81,14 +81,17 @@ import {
   AlumniHighlight,
   TracerStudyEntry
 } from '../types';
-import { StorageService } from '../services/storageService';
+import { StorageService, reconnectFirebaseLiveSync } from '../services/storageService';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { ImageUploader } from '../components/common/ImageUploader';
 import { INITIAL_SETTINGS, INITIAL_ORG_MEMBERS, INITIAL_ORG_SETTINGS } from '../data/initialData';
 import {
   CloudConnectionStatus,
+  CloudDiagnostic,
+  getLastCloudDiagnostic,
   isFirestoreQuotaExhausted,
-  subscribeCloudConnectionStatus
+  subscribeCloudConnectionStatus,
+  subscribeCloudDiagnostic
 } from '../services/firebase';
 import { BlogspotIcon } from '../components/common/BrandIcons';
 import { ProgramManager } from '../components/admin/ProgramManager';
@@ -360,9 +363,11 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
 
   const [isQuotaProtected, setIsQuotaProtected] = useState<boolean>(isFirestoreQuotaExhausted());
   const [cloudStatus, setCloudStatus] = useState<CloudConnectionStatus>('connected');
+  const [cloudDiagnostic, setCloudDiagnostic] = useState<CloudDiagnostic>(getLastCloudDiagnostic());
+  const [isReconnectingCloud, setIsReconnectingCloud] = useState<boolean>(false);
   const [isSyncingCloud, setIsSyncingCloud] = useState<boolean>(false);
 
-  // Sync teachers to Firestore cloud only after admin authenticates
+  // Sync teachers to Firestore cloud only after admin authenticates (guarded per session)
   React.useEffect(() => {
     if (isAuthenticated) {
       StorageService.syncAllTeachersToCloud().catch(console.warn);
@@ -401,10 +406,12 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
       setIsQuotaProtected(isFirestoreQuotaExhausted());
     };
     const unsubscribeStatus = subscribeCloudConnectionStatus(setCloudStatus);
+    const unsubscribeDiag = subscribeCloudDiagnostic(setCloudDiagnostic);
     window.addEventListener('ma_azzahrah_data_updated', handleStorageUpdate);
     window.addEventListener('ma_azzahrah_quota_status', handleQuotaStatus);
     return () => {
       unsubscribeStatus();
+      unsubscribeDiag();
       window.removeEventListener('ma_azzahrah_data_updated', handleStorageUpdate);
       window.removeEventListener('ma_azzahrah_quota_status', handleQuotaStatus);
     };
@@ -419,6 +426,27 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
       targetLabel
     });
     showToast(title);
+  };
+
+  const handleReconnectCloud = async () => {
+    if (isReconnectingCloud) return;
+    setIsReconnectingCloud(true);
+    try {
+      const ok = await reconnectFirebaseLiveSync(true);
+      if (ok) {
+        showToast('Koneksi Cloud Firestore berhasil dipulihkan dan terhubung kembali.', 'success');
+      } else {
+        const latestDiag = getLastCloudDiagnostic();
+        showToast(
+          latestDiag.summary || 'Belum dapat terhubung ke Cloud Firestore. Data lokal Anda tetap aman.',
+          'error'
+        );
+      }
+    } catch {
+      showToast('Gagal menguji ulang koneksi Cloud Firestore. Data lokal tetap aman.', 'error');
+    } finally {
+      setIsReconnectingCloud(false);
+    }
   };
 
   const handleSyncAllToCloud = async () => {
@@ -1576,34 +1604,38 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-bold text-sm leading-tight text-white">Panel Administrasi Website</h1>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${
+                <button
+                  type="button"
+                  onClick={handleReconnectCloud}
+                  disabled={isReconnectingCloud}
+                  title="Klik untuk menguji dan menyambungkan ulang koneksi Cloud Firestore"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium border transition-colors cursor-pointer whitespace-nowrap disabled:opacity-70 ${
                     cloudStatus === 'disconnected'
-                      ? 'bg-red-950/80 border-red-400/40 text-red-200'
-                      : cloudStatus === 'reconnecting'
+                      ? 'bg-red-950/80 hover:bg-red-900 border-red-400/50 text-red-100'
+                      : cloudStatus === 'reconnecting' || isReconnectingCloud
                       ? 'bg-amber-950/80 border-amber-400/40 text-amber-200'
                       : isQuotaProtected
-                      ? 'bg-amber-950/80 border-amber-500/40 text-amber-200'
-                      : 'bg-white/10 border-[#E0BE74]/30 text-[#E0BE74]'
+                      ? 'bg-amber-950/80 hover:bg-amber-900 border-amber-500/40 text-amber-200'
+                      : 'bg-white/10 hover:bg-white/15 border-[#E0BE74]/30 text-[#E0BE74]'
                   }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
                       cloudStatus === 'disconnected'
                         ? 'bg-red-400'
-                        : cloudStatus === 'reconnecting' || isQuotaProtected
-                        ? 'bg-amber-400'
+                        : cloudStatus === 'reconnecting' || isReconnectingCloud || isQuotaProtected
+                        ? 'bg-amber-400 animate-pulse'
                         : 'bg-emerald-400'
                     }`}
                   />
-                  {cloudStatus === 'disconnected'
-                    ? 'Koneksi terputus'
-                    : cloudStatus === 'reconnecting'
-                    ? 'Mencoba menghubungkan kembali'
+                  {isReconnectingCloud || cloudStatus === 'reconnecting'
+                    ? 'Menghubungkan ulang...'
+                    : cloudStatus === 'disconnected'
+                    ? 'Koneksi terputus · Hubungkan Ulang'
                     : isQuotaProtected
                     ? 'Mode Lokal Aman'
                     : 'Terhubung'}
-                </span>
+                </button>
               </div>
               <p className="text-[11px] text-[#B8C7DE]">{settings.schoolName}</p>
             </div>
@@ -1646,6 +1678,52 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
           </div>
         </div>
       </header>
+
+      {/* Diagnostic & Recovery Banner when Cloud Firestore is disconnected or quota-limited */}
+      {(cloudStatus === 'disconnected' || (isQuotaProtected && cloudDiagnostic.reason === 'quota')) && (
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <div
+            className={`rounded-xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+              cloudStatus === 'disconnected'
+                ? 'bg-red-50 border-red-200 text-red-950'
+                : 'bg-amber-50 border-amber-200 text-amber-950'
+            }`}
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertCircle
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  cloudStatus === 'disconnected' ? 'text-red-600' : 'text-amber-600'
+                }`}
+              />
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-bold">
+                  {cloudDiagnostic.summary ||
+                    (cloudStatus === 'disconnected'
+                      ? 'Koneksi ke Cloud Firestore sedang terputus.'
+                      : 'Kuota harian gratis Firebase sedang penuh sementara.')}
+                </p>
+                <p className="text-[11px] opacity-90 leading-relaxed">
+                  {cloudDiagnostic.actionHint ||
+                    'Periksa koneksi internet Anda atau matikan pemblokir iklan (AdBlock/Brave Shield), lalu klik tombol Hubungkan Ulang.'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleReconnectCloud}
+              disabled={isReconnectingCloud}
+              className={`shrink-0 px-3.5 py-2 rounded-lg font-semibold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-colors ${
+                cloudStatus === 'disconnected'
+                  ? 'bg-red-700 hover:bg-red-800 text-white'
+                  : 'bg-amber-700 hover:bg-amber-800 text-white'
+              }`}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isReconnectingCloud ? 'animate-spin' : ''}`} />
+              <span>{isReconnectingCloud ? 'Menghubungkan...' : 'Hubungkan Ulang Cloud'}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Floating Success / Error Toast Notification */}
       {toast && (

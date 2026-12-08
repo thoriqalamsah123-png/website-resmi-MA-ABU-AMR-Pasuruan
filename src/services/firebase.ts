@@ -1,13 +1,30 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  doc,
+  getDocFromServer,
+  Firestore
+} from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// CRITICAL: The app will break without specifying firestoreDatabaseId
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+// CRITICAL: Specify firestoreDatabaseId explicitly and enable auto-detect long polling
+// so strict ISPs, mobile carriers, Safari, adblockers, or Vercel proxies never hang on WebChannel.
+let dbInstance: Firestore;
+try {
+  dbInstance = initializeFirestore(
+    app,
+    { experimentalAutoDetectLongPolling: true },
+    firebaseConfig.firestoreDatabaseId
+  );
+} catch {
+  dbInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+}
+export const db = dbInstance;
 export const auth = getAuth(app);
 
 let storageInstance: FirebaseStorage | null = null;
@@ -46,18 +63,83 @@ export interface FirestoreErrorInfo {
 
 export type CloudConnectionStatus = 'connected' | 'disconnected' | 'reconnecting';
 
+export type CloudErrorReason =
+  | 'none'
+  | 'offline'
+  | 'network'
+  | 'quota'
+  | 'permission'
+  | 'api-key'
+  | 'database'
+  | 'unknown';
+
+export interface CloudDiagnostic {
+  reason: CloudErrorReason;
+  rawError: string;
+  summary: string;
+  actionHint: string;
+}
+
+const DEFAULT_DIAGNOSTIC: CloudDiagnostic = {
+  reason: 'none',
+  rawError: '',
+  summary: '',
+  actionHint: '',
+};
+
 let currentCloudStatus: CloudConnectionStatus =
   typeof navigator !== 'undefined' && navigator.onLine === false ? 'disconnected' : 'connected';
 
+let currentDiagnostic: CloudDiagnostic = DEFAULT_DIAGNOSTIC;
+
 const statusListeners = new Set<(status: CloudConnectionStatus) => void>();
+const diagnosticListeners = new Set<(diag: CloudDiagnostic) => void>();
 
 export function getCloudConnectionStatus(): CloudConnectionStatus {
   return currentCloudStatus;
 }
 
+export function getLastCloudDiagnostic(): CloudDiagnostic {
+  return currentDiagnostic;
+}
+
+export function setCloudDiagnostic(nextDiag: CloudDiagnostic): void {
+  if (
+    currentDiagnostic.reason === nextDiag.reason &&
+    currentDiagnostic.rawError === nextDiag.rawError
+  ) {
+    return;
+  }
+  currentDiagnostic = nextDiag;
+  diagnosticListeners.forEach((cb) => {
+    try {
+      cb(nextDiag);
+    } catch {
+      // Ignore subscriber errors
+    }
+  });
+}
+
+export function clearCloudDiagnostic(): void {
+  setCloudDiagnostic(DEFAULT_DIAGNOSTIC);
+}
+
+export function subscribeCloudDiagnostic(
+  cb: (diag: CloudDiagnostic) => void
+): () => void {
+  diagnosticListeners.add(cb);
+  cb(currentDiagnostic);
+  return () => {
+    diagnosticListeners.delete(cb);
+  };
+}
+
 export function setCloudConnectionStatus(nextStatus: CloudConnectionStatus): void {
   if (currentCloudStatus === nextStatus) return;
   currentCloudStatus = nextStatus;
+  if (nextStatus === 'connected') {
+    clearCloudDiagnostic();
+  }
   statusListeners.forEach((cb) => {
     try {
       cb(nextStatus);
@@ -86,12 +168,20 @@ export function subscribeCloudConnectionStatus(
 
 if (typeof window !== 'undefined') {
   window.addEventListener('offline', () => {
+    setCloudDiagnostic({
+      reason: 'offline',
+      rawError: 'navigator.onLine === false',
+      summary: 'Perangkat Anda sedang offline (tidak ada koneksi internet).',
+      actionHint: 'Periksa sambungan Wi-Fi atau paket data Anda. Perubahan tetap tersimpan aman di penyimpanan lokal browser.',
+    });
     setCloudConnectionStatus('disconnected');
   });
   window.addEventListener('online', () => {
     setCloudConnectionStatus('reconnecting');
     testFirestoreConnection().then((ok) => {
-      setCloudConnectionStatus(ok ? 'connected' : 'disconnected');
+      if (ok) {
+        setCloudConnectionStatus('connected');
+      }
     });
   });
 }
@@ -303,29 +393,110 @@ export async function safeFirestoreWrite<T>(
   }
 }
 
+export function classifyFirestoreError(error: unknown): CloudDiagnostic {
+  const errMsg = error instanceof Error ? error.message : String(error);
+  const lower = errMsg.toLowerCase();
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      reason: 'offline',
+      rawError: errMsg,
+      summary: 'Perangkat tidak terhubung ke internet.',
+      actionHint: 'Pastikan Wi-Fi atau paket data aktif, lalu klik Hubungkan Ulang.',
+    };
+  }
+
+  if (
+    lower.includes('resource-exhausted') ||
+    lower.includes('quota') ||
+    lower.includes('free daily')
+  ) {
+    return {
+      reason: 'quota',
+      rawError: errMsg,
+      summary: 'Kuota harian gratis Firebase Firestore sedang tercapai.',
+      actionHint: 'Sistem otomatis beralih ke Mode Lokal Aman (semua perubahan tetap tersimpan di perangkat ini). Kuota gratis Firebase akan pulih otomatis setiap hari.',
+    };
+  }
+
+  if (
+    lower.includes('referer') ||
+    lower.includes('api-key') ||
+    lower.includes('api key') ||
+    lower.includes('requests from referer')
+  ) {
+    return {
+      reason: 'api-key',
+      rawError: errMsg,
+      summary: 'Domain website ini belum diizinkan pada API Key Firebase.',
+      actionHint: 'Buka Google Cloud Console → APIs & Services → Credentials → API Key Firebase, lalu tambahkan domain Vercel Anda (contoh: https://*.vercel.app/*) ke daftar HTTP referrers.',
+    };
+  }
+
+  if (
+    lower.includes('permission-denied') ||
+    lower.includes('missing or insufficient permissions')
+  ) {
+    return {
+      reason: 'permission',
+      rawError: errMsg,
+      summary: 'Akses baca/tulis database ditolak oleh Firestore Security Rules.',
+      actionHint: 'Pastikan aturan firestore.rules terbaru sudah di-deploy ke project Firebase yang sesuai.',
+    };
+  }
+
+  if (
+    lower.includes('not-found') ||
+    lower.includes('database') && lower.includes('does not exist')
+  ) {
+    return {
+      reason: 'database',
+      rawError: errMsg,
+      summary: 'Database Firestore tujuan tidak ditemukan atau belum aktif.',
+      actionHint: 'Periksa konfigurasi firestoreDatabaseId dan pastikan database Firestore aktif di Firebase Console.',
+    };
+  }
+
+  if (isTransientFirebaseError(error)) {
+    return {
+      reason: 'network',
+      rawError: errMsg,
+      summary: 'Koneksi ke server Cloud Firestore terganggu atau terblokir jaringan.',
+      actionHint: 'Periksa koneksi internet, matikan VPN atau AdBlock/Brave Shield untuk domain firestore.googleapis.com, lalu klik Hubungkan Ulang.',
+    };
+  }
+
+  return {
+    reason: 'unknown',
+    rawError: errMsg,
+    summary: 'Terjadi kendala sementara saat menyambungkan ke Cloud Firestore.',
+    actionHint: 'Klik Hubungkan Ulang atau muat ulang halaman. Data lokal Anda tetap aman.',
+  };
+}
+
 export function handleFirestoreError(
   error: unknown,
   operationType: OperationType,
   path: string | null
 ) {
-  const errMsg = error instanceof Error ? error.message : String(error);
-  if (
-    errMsg.includes('resource-exhausted') ||
-    errMsg.includes('Quota') ||
-    errMsg.includes('quota') ||
-    errMsg.includes('Free daily write units')
-  ) {
+  const diag = classifyFirestoreError(error);
+  if (diag.reason === 'quota') {
     markFirestoreQuotaExhausted();
+    setCloudDiagnostic(diag);
     return {
-      error: errMsg,
+      error: diag.rawError,
       authInfo: {},
       operationType,
       path,
     };
   }
 
+  if (diag.reason !== 'none') {
+    setCloudDiagnostic(diag);
+  }
+
   const errInfo: FirestoreErrorInfo = {
-    error: errMsg,
+    error: diag.rawError,
     authInfo: {
       userId: auth.currentUser?.uid,
       email: auth.currentUser?.email,
@@ -345,20 +516,40 @@ export function handleFirestoreError(
   return errInfo;
 }
 
-// Validate connection on boot
+// Validate connection on boot with quick transient retry
 export async function testFirestoreConnection(): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    setCloudDiagnostic({
+      reason: 'offline',
+      rawError: 'navigator.onLine === false',
+      summary: 'Perangkat sedang offline.',
+      actionHint: 'Periksa koneksi internet Anda lalu coba hubungkan ulang.',
+    });
+    setCloudConnectionStatus('disconnected');
+    return false;
+  }
+
   try {
-    await getDocFromServer(doc(db, 'settings', 'main'));
+    await retryTransientOperation(
+      () => getDocFromServer(doc(db, 'settings', 'main')),
+      1
+    );
+    clearCloudDiagnostic();
     setCloudConnectionStatus('connected');
     return true;
   } catch (error) {
-    if (
-      error instanceof Error &&
-      (error.message.includes('the client is offline') || isTransientFirebaseError(error))
-    ) {
-      setCloudConnectionStatus('disconnected');
-      console.warn('Firebase client is offline or connecting...');
+    const diag = classifyFirestoreError(error);
+    setCloudDiagnostic(diag);
+
+    if (diag.reason === 'quota') {
+      markFirestoreQuotaExhausted();
+      // Keep network status connected so UI shows "Mode Lokal Aman" instead of "Koneksi terputus"
+      setCloudConnectionStatus('connected');
+      return false;
     }
+
+    setCloudConnectionStatus('disconnected');
+    console.warn('Firebase connection check failed:', diag.summary, diag.rawError);
     return false;
   }
 }

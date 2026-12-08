@@ -69,7 +69,12 @@ import {
   stripUndefinedDeep,
   isFirestoreQuotaExhausted,
   testFirestoreConnection,
-  setCloudConnectionStatus
+  setCloudConnectionStatus,
+  getCloudConnectionStatus,
+  classifyFirestoreError,
+  clearCloudDiagnostic,
+  markFirestoreQuotaExhausted,
+  resetQuotaStatus
 } from './firebase';
 import { blocksToPlainText, estimateReadTime } from '../utils/articleBlocks';
 import { deleteStorageMedia } from '../utils/mediaUploadService';
@@ -520,9 +525,16 @@ function sortAnnouncementsChronologically(list: AnnouncementItem[]): Announcemen
  */
 let isFirebaseLiveInitialized = false;
 let isFirebaseLiveInitializing = false;
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnectAttempt = 0;
+const MAX_AUTO_RECONNECT_ATTEMPTS = 4;
 const activeUnsubscribers: Unsubscribe[] = [];
 
 export function destroyFirebaseLiveSync(): void {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
   while (activeUnsubscribers.length > 0) {
     const unsub = activeUnsubscribers.pop();
     try {
@@ -533,6 +545,40 @@ export function destroyFirebaseLiveSync(): void {
   }
   isFirebaseLiveInitialized = false;
   isFirebaseLiveInitializing = false;
+}
+
+function scheduleAutoReconnect(): void {
+  if (typeof window === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  if (isFirestoreQuotaExhausted()) return;
+  if (reconnectAttempt >= MAX_AUTO_RECONNECT_ATTEMPTS) return;
+  if (reconnectTimer) return;
+
+  const delayMs = Math.min(30000, 4000 * Math.pow(2, reconnectAttempt));
+  reconnectAttempt++;
+  setCloudConnectionStatus('reconnecting');
+
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    reconnectFirebaseLiveSync().catch(() => {});
+  }, delayMs);
+}
+
+export async function reconnectFirebaseLiveSync(manual = false): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  if (manual) {
+    reconnectAttempt = 0;
+    resetQuotaStatus();
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    setCloudConnectionStatus('disconnected');
+    return false;
+  }
+
+  setCloudConnectionStatus('reconnecting');
+  destroyFirebaseLiveSync();
+  await initFirebaseLiveSync();
+  return getCloudConnectionStatus() === 'connected';
 }
 
 // Background auto-hydration promise so live Firestore listeners never overwrite unhydrated IndexedDB data
@@ -611,7 +657,10 @@ export async function initFirebaseLiveSync(): Promise<void> {
 
   try {
     await hydrationPromise;
-    await testFirestoreConnection();
+    const isReachable = await testFirestoreConnection();
+    if (!isReachable && !isFirestoreQuotaExhausted()) {
+      scheduleAutoReconnect();
+    }
 
     // Prevent duplicate listeners if destroyed/restarted mid-flight
     while (activeUnsubscribers.length > 0) {
@@ -624,6 +673,8 @@ export async function initFirebaseLiveSync(): Promise<void> {
       onSnapshot(
         settingsDocRef,
         (snapshot) => {
+          reconnectAttempt = 0;
+          clearCloudDiagnostic();
           setCloudConnectionStatus('connected');
           if (snapshot.exists()) {
             const cloudSettings = snapshot.data() as SiteSettings;
@@ -636,8 +687,19 @@ export async function initFirebaseLiveSync(): Promise<void> {
           }
         },
         (error) => {
-          setCloudConnectionStatus('disconnected');
+          const diag = classifyFirestoreError(error);
           handleFirestoreError(error, OperationType.GET, 'settings/main');
+          if (diag.reason === 'quota') {
+            markFirestoreQuotaExhausted();
+            setCloudConnectionStatus('connected');
+            return;
+          }
+          if (diag.reason === 'network' || diag.reason === 'offline' || diag.reason === 'unknown') {
+            setCloudConnectionStatus('disconnected');
+            scheduleAutoReconnect();
+          } else {
+            setCloudConnectionStatus('disconnected');
+          }
         }
       )
     );
@@ -1350,8 +1412,10 @@ if (typeof window !== 'undefined') {
     console.warn('Gagal menginisialisasi Firebase Live Sync:', err);
   });
 
-  // Automatically flush pending offline writes (e.g. drafts) once browser reconnects
+  // Automatically flush pending offline writes & restore live sync once browser reconnects
   window.addEventListener('online', () => {
+    reconnectAttempt = 0;
+    reconnectFirebaseLiveSync().catch(() => {});
     const pendingNews = Array.from(getPendingIds('news'));
     if (pendingNews.length > 0) {
       const allNews = StorageService.getNews(true);
@@ -1368,6 +1432,18 @@ if (typeof window !== 'undefined') {
           });
         }
       }
+    }
+  });
+
+  // Auto-heal cloud connection when user returns to an idle tab if disconnected
+  document.addEventListener('visibilitychange', () => {
+    if (
+      document.visibilityState === 'visible' &&
+      getCloudConnectionStatus() === 'disconnected' &&
+      !isFirestoreQuotaExhausted()
+    ) {
+      reconnectAttempt = 0;
+      reconnectFirebaseLiveSync().catch(() => {});
     }
   });
 }
@@ -1794,16 +1870,34 @@ export const StorageService = {
     });
   },
   syncAllTeachersToCloud: async () => {
+    if (isFirestoreQuotaExhausted()) return;
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('ma_azzahrah_teachers_synced_v1') === '1') {
+        return;
+      }
+    } catch {}
     const list = StorageService.getTeachers();
     const deleted = getDeletedIds();
+    let allOk = true;
     for (const t of list) {
       if (!deleted.has(t.id)) {
-        await safeFirestoreWrite(
-          () => setDoc(doc(db, 'teachers', t.id), t),
+        const res = await safeFirestoreWriteDetailed(
+          () => setDoc(doc(db, 'teachers', t.id), stripUndefinedDeep(t)),
           OperationType.WRITE,
           `teachers/${t.id}`
         );
+        if (!res.ok) {
+          allOk = false;
+          if (res.quotaExhausted) break;
+        }
       }
+    }
+    if (allOk) {
+      try {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('ma_azzahrah_teachers_synced_v1', '1');
+        }
+      } catch {}
     }
   },
 
