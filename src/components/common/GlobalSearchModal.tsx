@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, FileText, Bell, Users, Calendar, Award, Download, Building, ArrowRight } from 'lucide-react';
 import { StorageService } from '../../services/storageService';
+import { getDisplaySchoolName } from '../../utils/defaultAssets';
 
 interface Props {
   isOpen: boolean;
@@ -319,7 +320,7 @@ export const GlobalSearchModal: React.FC<Props> = ({ isOpen, onClose, onNavigate
         {/* Footer Hint */}
         <div className="p-3 bg-[#F8F6F1] border-t border-[#E2DDD3] text-[#4B5565] text-[11px] flex items-center justify-between">
           <span>Gunakan <strong>↑</strong> <strong>↓</strong> untuk memilih, <strong>ESC</strong> untuk menutup</span>
-          <span className="text-[#13294B] font-semibold">MA AZ ZAHRAH Pasuruan</span>
+          <span className="text-[#13294B] font-semibold">{getDisplaySchoolName(StorageService.getSettings())}</span>
         </div>
       </div>
     </div>

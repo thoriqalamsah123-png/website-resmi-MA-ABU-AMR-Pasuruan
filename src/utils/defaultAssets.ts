@@ -47,6 +47,28 @@ export function resolveAssetUrl(url?: string, fallback: string = DEFAULT_ASSETS.
   return trimmed;
 }
 
+export function getDisplaySchoolName(settings: { schoolName?: string; shortName?: string }): string {
+  const official = (settings.schoolName || '').trim();
+  const short = (settings.shortName || '').trim();
+
+  if (short) {
+    const isFactoryShort = short.toLowerCase() === 'ma az zahrah';
+    const officialChangedFromDefault = official.length > 0 && !official.toLowerCase().includes('az zahrah');
+    if (isFactoryShort && officialChangedFromDefault) {
+      return official;
+    }
+    return short;
+  }
+
+  return official || 'MA AZ ZAHRAH';
+}
+
+export function getDisplayLocation(settings: { city?: string; province?: string }): string {
+  const city = (settings.city || 'Kota Pasuruan').trim();
+  const province = (settings.province || 'Jawa Timur').trim();
+  return province ? `${city} · ${province}` : city;
+}
+
 const MONTH_SHORT_ID = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',

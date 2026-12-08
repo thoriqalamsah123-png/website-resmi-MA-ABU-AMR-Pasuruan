@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { BlogspotIcon } from '../common/BrandIcons';
 import { SiteSettings } from '../../types';
-import { DEFAULT_ASSETS, resolveAssetUrl } from '../../utils/defaultAssets';
+import { DEFAULT_ASSETS, resolveAssetUrl, getDisplaySchoolName, getDisplayLocation } from '../../utils/defaultAssets';
 
 interface Props {
   settings: SiteSettings;
@@ -112,12 +112,12 @@ export const Navbar: React.FC<Props> = ({
               )}
             </motion.div>
 
-            <div className="flex flex-col">
-              <span className="font-editorial text-lg sm:text-xl font-bold tracking-tight text-[#13294B] group-hover:text-[#0B1B34] transition-colors leading-tight">
-                MA AZ ZAHRAH
+            <div className="flex flex-col min-w-0">
+              <span className="font-editorial text-base sm:text-xl font-bold tracking-tight text-[#13294B] group-hover:text-[#0B1B34] transition-colors leading-tight truncate">
+                {getDisplaySchoolName(settings).toUpperCase()}
               </span>
-              <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#8C6723] transition-colors">
-                Kota Pasuruan · Jawa Timur
+              <span className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#8C6723] transition-colors truncate">
+                {getDisplayLocation(settings)}
               </span>
             </div>
           </div>
@@ -418,7 +418,7 @@ export const Navbar: React.FC<Props> = ({
                         target="_blank"
                         rel="noreferrer"
                         className="w-full text-left px-4 py-2.5 hover:bg-[#F8F6F1] text-[#141923] hover:text-[#8C6723] transition-colors text-xs flex items-center gap-2.5 cursor-pointer"
-                        title="Kunjungi Blogspot Resmi MA AZ ZAHRAH"
+                        title={`Kunjungi Blogspot Resmi ${getDisplaySchoolName(settings)}`}
                       >
                         <BlogspotIcon className="w-4 h-4 text-[#F57C00]" />
                         <span className="font-medium">Blogspot Resmi Madrasah</span>

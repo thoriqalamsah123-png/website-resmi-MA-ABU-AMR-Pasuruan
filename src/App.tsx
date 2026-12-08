@@ -45,6 +45,13 @@ export default function App() {
     return () => window.removeEventListener('ma_azzahrah_data_updated', handleDataUpdate);
   }, []);
 
+  // Keep browser tab title synchronized with updated school identity
+  useEffect(() => {
+    if (settings.schoolName) {
+      document.title = `${settings.schoolName} - Website Resmi`;
+    }
+  }, [settings.schoolName]);
+
   // Listen to open-global-search custom event
   useEffect(() => {
     const handleOpenSearch = () => setIsSearchOpen(true);

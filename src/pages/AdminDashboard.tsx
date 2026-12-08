@@ -112,7 +112,7 @@ import {
 import { deleteStorageMedia } from '../utils/mediaUploadService';
 import { MapEmbed } from '../components/common/MapEmbed';
 import { extractCoordinatesFromInput } from '../utils/mapUtils';
-import { DEFAULT_ASSETS, resolveAssetUrl } from '../utils/defaultAssets';
+import { DEFAULT_ASSETS, resolveAssetUrl, getDisplaySchoolName, getDisplayLocation } from '../utils/defaultAssets';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 interface Props {
@@ -2214,10 +2214,10 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                       </div>
                       <div>
                         <div className="font-cinzel text-sm font-bold text-[#13294B]">
-                          MA AZ ZAHRAH
+                          {getDisplaySchoolName(schoolSettings).toUpperCase()}
                         </div>
                         <div className="text-[11px] text-[#4B5565] uppercase tracking-widest">
-                          Kota Pasuruan · Jawa Timur
+                          {getDisplayLocation(schoolSettings)}
                         </div>
                       </div>
                     </div>
@@ -2244,7 +2244,7 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                       </div>
                       <div>
                         <div className="font-cinzel text-sm font-bold text-white tracking-wider">
-                          MA AZ ZAHRAH
+                          {getDisplaySchoolName(schoolSettings).toUpperCase()}
                         </div>
                         <div className="text-[11px] text-[#E0BE74]">
                           {schoolSettings.accreditation}

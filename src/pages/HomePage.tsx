@@ -33,7 +33,7 @@ import {
 import { StorageService } from '../services/storageService';
 import { AnimatedCounter } from '../components/common/AnimatedCounter';
 import { MapEmbed } from '../components/common/MapEmbed';
-import { DEFAULT_ASSETS, resolveAssetUrl, formatAgendaDateParts } from '../utils/defaultAssets';
+import { DEFAULT_ASSETS, resolveAssetUrl, formatAgendaDateParts, getDisplaySchoolName } from '../utils/defaultAssets';
 
 const sectionFadeUpVariants: Variants = {
   hidden: { opacity: 0, y: 28 },
@@ -181,7 +181,7 @@ export const HomePage: React.FC<Props> = ({ settings, onNavigate }) => {
                 }}
                 className="flex flex-wrap items-center gap-2.5 text-xs font-semibold tracking-wider uppercase justify-center lg:justify-start"
               >
-                <span className="text-[#13294B]">Madrasah Aliyah Unggulan Pasuruan</span>
+                <span className="text-[#13294B]">Madrasah Aliyah Unggulan {settings.city || 'Pasuruan'}</span>
                 <span aria-hidden="true" className="text-[#B68D40]">·</span>
                 <span className="text-[#8C6723]">{settings.accreditation || 'Terakreditasi A BAN-S/M'}</span>
                 <span aria-hidden="true" className="text-[#B68D40]">·</span>
@@ -583,7 +583,7 @@ export const HomePage: React.FC<Props> = ({ settings, onNavigate }) => {
                 Pilar Pendidikan Unggulan
               </span>
               <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[#13294B]">
-                Program Prioritas MA Az Zahrah
+                Program Prioritas {getDisplaySchoolName(settings)}
               </h2>
               <p className="text-xs sm:text-sm text-[#4B5565]">
                 Dirancang untuk membentuk lulusan yang berdaya saing global tanpa kehilangan akar keislaman dan jati diri santri nusantara.
@@ -724,10 +724,10 @@ export const HomePage: React.FC<Props> = ({ settings, onNavigate }) => {
               <div className="border-t border-[#E2DDD3] pt-5 space-y-4 text-[#4B5565] text-sm sm:text-base leading-relaxed">
                 <p>{settings.greetingText}</p>
                 <p>
-                  Di era disrupsi teknologi saat ini, tantangan generasi muda kian kompleks. MA AZ ZAHRAH hadir memberikan jawaban konkret dengan memadukan kurikulum nasional Merdeka Belajar, penguatan riset ilmiah (Science &amp; AI Literacy), serta pendalaman turats pesantren klasik.
+                  Di era disrupsi teknologi saat ini, tantangan generasi muda kian kompleks. {getDisplaySchoolName(settings)} hadir memberikan jawaban konkret dengan memadukan kurikulum nasional Merdeka Belajar, penguatan riset ilmiah (Science &amp; AI Literacy), serta pendalaman turats pesantren klasik.
                 </p>
                 <p>
-                  Mari bergabung bersama keluarga besar MA AZ ZAHRAH Kota Pasuruan, bersama-sama menjemput masa depan yang gemilang di dunia dan mulia di akhirat.
+                  Mari bergabung bersama keluarga besar {settings.schoolName}, bersama-sama menjemput masa depan yang gemilang di dunia dan mulia di akhirat.
                 </p>
               </div>
 
@@ -1054,7 +1054,7 @@ export const HomePage: React.FC<Props> = ({ settings, onNavigate }) => {
                 Suara Alumni &amp; Santri Berprestasi
               </h2>
               <p className="text-xs sm:text-sm text-[#4B5565] leading-relaxed">
-                Kisah nyata dari para alumni di perguruan tinggi favorit, santri aktif berprestasi, dan wali murid yang mempercayakan pendidikan keluarganya kepada {settings.shortName || 'MA Az Zahrah'}.
+                Kisah nyata dari para alumni di perguruan tinggi favorit, santri aktif berprestasi, dan wali murid yang mempercayakan pendidikan keluarganya kepada {getDisplaySchoolName(settings)}.
               </p>
             </div>
 
