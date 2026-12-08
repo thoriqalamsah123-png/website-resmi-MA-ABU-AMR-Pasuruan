@@ -1,17 +1,20 @@
-import heroSchoolImg from '../assets/images/hero_school_building_1790649159939.jpg';
 import principalPortraitImg from '../assets/images/principal_portrait_1790649175074.jpg';
 import studentsAcademicImg from '../assets/images/students_academic_1790649188610.jpg';
 import tahfidzActivityImg from '../assets/images/tahfidz_activity_1790649200557.jpg';
 
+const UPLOADED_LOGO_PATH = '/assets/aistudio/LOGO_MA-removebg_86f46c1c.png';
+const UPLOADED_HERO_BUILDING_PATH = '/assets/aistudio/WhatsApp_Image_2026-12-05_at_08.04.25_628aacc0.jpeg';
+
 export const DEFAULT_ASSETS = {
-  hero: heroSchoolImg,
+  logo: UPLOADED_LOGO_PATH,
+  hero: UPLOADED_HERO_BUILDING_PATH,
   principal: principalPortraitImg,
   students: studentsAcademicImg,
   tahfidz: tahfidzActivityImg,
 } as const;
 
 const LEGACY_ASSET_MAP: Record<string, string> = {
-  'hero_school_building_1790649159939.jpg': heroSchoolImg,
+  'hero_school_building_1790649159939.jpg': UPLOADED_HERO_BUILDING_PATH,
   'principal_portrait_1790649175074.jpg': principalPortraitImg,
   'students_academic_1790649188610.jpg': studentsAcademicImg,
   'tahfidz_activity_1790649200557.jpg': tahfidzActivityImg,
@@ -19,12 +22,16 @@ const LEGACY_ASSET_MAP: Record<string, string> = {
 
 /**
  * Mengonversi path string lama (`/src/assets/images/...`) yang tersimpan di localStorage,
- * IndexedDB, atau Firestore ke URL hasil bundling Vite yang valid pada build produksi (Vercel).
+ * IndexedDB, atau Firestore ke URL aset yang valid pada build produksi (Vercel).
  */
 export function resolveAssetUrl(url?: string, fallback: string = DEFAULT_ASSETS.hero): string {
   if (!url || typeof url !== 'string') return fallback;
   const trimmed = url.trim();
   if (!trimmed) return fallback;
+
+  if (trimmed.includes('hero_school_building_1790649159939')) {
+    return UPLOADED_HERO_BUILDING_PATH;
+  }
 
   for (const [filename, bundledUrl] of Object.entries(LEGACY_ASSET_MAP)) {
     if (trimmed === filename || trimmed.endsWith(`/${filename}`) || trimmed.includes(`/src/assets/images/${filename}`)) {

@@ -55,7 +55,7 @@ export const INITIAL_SETTINGS: SiteSettings = {
   blogspotUrl: 'https://ma-azzahrah.blogspot.com',
   spmbOpen: true,
   spmbYear: '2027/2028',
-  logoUrl: '',
+  logoUrl: DEFAULT_ASSETS.logo,
   heroImageUrl: DEFAULT_ASSETS.hero,
   headmasterPhotoUrl: DEFAULT_ASSETS.principal,
   adminPassword: 'mazrah2303',

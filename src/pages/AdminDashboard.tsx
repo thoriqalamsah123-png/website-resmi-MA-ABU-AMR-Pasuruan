@@ -707,7 +707,8 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
   };
 
   const handleResetLogo = () => {
-    const updated = { ...schoolSettings, logoUrl: '' };
+    const defaultLogo = INITIAL_SETTINGS.logoUrl || DEFAULT_ASSETS.logo;
+    const updated = { ...schoolSettings, logoUrl: defaultLogo };
     setSchoolSettings(updated);
     StorageService.updateSettings(updated);
     onUpdateSettings(updated);
@@ -1564,8 +1565,13 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
       <header className="bg-[#13294B] text-white py-3.5 px-4 sm:px-6 lg:px-8 border-b border-[#0B1B34] shadow-sm sticky top-0 z-30">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/10 text-[#E0BE74] flex items-center justify-center font-bold text-xs ring-1 ring-[#E0BE74]/40 shrink-0">
-              AZ
+            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center ring-1 ring-[#E0BE74]/50 shrink-0 overflow-hidden p-0.5 shadow-xs">
+              <img
+                src={resolveAssetUrl(schoolSettings.logoUrl, DEFAULT_ASSETS.logo)}
+                alt={settings.schoolName}
+                className="w-full h-full object-contain"
+                referrerPolicy="no-referrer"
+              />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -2090,7 +2096,7 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                 <div className="lg:col-span-6">
                   <ImageUploader
                     label="Upload Berkas Logo Madrasah"
-                    value={schoolSettings.logoUrl || ''}
+                    value={resolveAssetUrl(schoolSettings.logoUrl, DEFAULT_ASSETS.logo)}
                     onChange={(dataUrl) => handleUpdateLogo(dataUrl)}
                     onReset={handleResetLogo}
                     aspectRatio="square"
@@ -2120,16 +2126,13 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                       </span>
                     </div>
                     <div className="flex items-center gap-3 pt-2">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#13294B] to-[#0B1B34] flex items-center justify-center p-1 shadow-xs ring-2 ring-[#B68D40]/30">
-                        {schoolSettings.logoUrl ? (
-                          <img
-                            src={schoolSettings.logoUrl}
-                            alt="Preview Logo"
-                            className="w-full h-full object-contain"
-                          />
-                        ) : (
-                          <BookOpen className="w-6 h-6 text-[#E0BE74]" />
-                        )}
+                      <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center p-0.5 shadow-xs border border-[#E2DDD3] shrink-0 overflow-hidden">
+                        <img
+                          src={resolveAssetUrl(schoolSettings.logoUrl, DEFAULT_ASSETS.logo)}
+                          alt="Preview Logo"
+                          className="w-full h-full object-contain"
+                          referrerPolicy="no-referrer"
+                        />
                       </div>
                       <div>
                         <div className="font-cinzel text-sm font-bold text-[#13294B]">
@@ -2153,16 +2156,13 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                       </span>
                     </div>
                     <div className="flex items-center gap-3 pt-2">
-                      <div className="w-11 h-11 rounded-lg bg-[#13294B] flex items-center justify-center p-1 ring-1 ring-[#E0BE74]/30">
-                        {schoolSettings.logoUrl ? (
-                          <img
-                            src={schoolSettings.logoUrl}
-                            alt="Preview Logo"
-                            className="w-full h-full object-contain"
-                          />
-                        ) : (
-                          <BookOpen className="w-5 h-5 text-[#E0BE74]" />
-                        )}
+                      <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center p-0.5 border-2 border-[#B68D40]/60 shrink-0 overflow-hidden">
+                        <img
+                          src={resolveAssetUrl(schoolSettings.logoUrl, DEFAULT_ASSETS.logo)}
+                          alt="Preview Logo"
+                          className="w-full h-full object-contain"
+                          referrerPolicy="no-referrer"
+                        />
                       </div>
                       <div>
                         <div className="font-cinzel text-sm font-bold text-white tracking-wider">
@@ -2201,7 +2201,7 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
 
                 <ImageUploader
                   label="Pilih Foto Gedung Madrasah"
-                  value={schoolSettings.heroImageUrl || INITIAL_SETTINGS.heroImageUrl}
+                  value={resolveAssetUrl(schoolSettings.heroImageUrl, DEFAULT_ASSETS.hero)}
                   onChange={(dataUrl) => handleUpdateHeroImage(dataUrl)}
                   onReset={handleResetHeroImage}
                   aspectRatio="video"
@@ -4795,9 +4795,9 @@ export const AdminDashboard: React.FC<Props> = ({ settings, onUpdateSettings, on
                 </div>
                 <ImageUploader
                   label="Upload / Ganti Logo Website"
-                  value={schoolSettings.logoUrl || ''}
+                  value={resolveAssetUrl(schoolSettings.logoUrl, DEFAULT_ASSETS.logo)}
                   onChange={(dataUrl) => setSchoolSettings({ ...schoolSettings, logoUrl: dataUrl })}
-                  onReset={() => setSchoolSettings({ ...schoolSettings, logoUrl: '' })}
+                  onReset={() => setSchoolSettings({ ...schoolSettings, logoUrl: INITIAL_SETTINGS.logoUrl || DEFAULT_ASSETS.logo })}
                   aspectRatio="square"
                   helperText="Format PNG transparan atau SVG direkomendasikan."
                   compressOptions={{

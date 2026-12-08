@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { BlogspotIcon } from '../common/BrandIcons';
 import { SiteSettings } from '../../types';
+import { DEFAULT_ASSETS, resolveAssetUrl } from '../../utils/defaultAssets';
 
 interface Props {
   settings: SiteSettings;
@@ -21,6 +22,13 @@ interface Props {
 }
 
 export const Footer: React.FC<Props> = ({ settings, onNavigate }) => {
+  const [logoError, setLogoError] = React.useState(false);
+  const resolvedLogoUrl = resolveAssetUrl(settings.logoUrl, DEFAULT_ASSETS.logo);
+
+  React.useEffect(() => {
+    setLogoError(false);
+  }, [resolvedLogoUrl]);
+
   return (
     <footer className="bg-[#0B1B34] text-slate-300 text-sm border-t border-white/10">
       {/* Top Banner CTA */}
@@ -61,16 +69,18 @@ export const Footer: React.FC<Props> = ({ settings, onNavigate }) => {
 
           {/* Col 1 & 2: School Identity & Address */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-lg bg-[#13294B] flex items-center justify-center text-white border border-[#B68D40]/40 overflow-hidden p-1.5">
-                {settings.logoUrl ? (
+            <div className="flex items-center gap-3.5">
+              <div className="w-13 h-13 rounded-full bg-white flex items-center justify-center border-2 border-[#B68D40]/60 shadow-sm overflow-hidden p-0.5 shrink-0">
+                {!logoError ? (
                   <img
-                    src={settings.logoUrl}
+                    src={resolvedLogoUrl}
                     alt={settings.schoolName}
                     className="w-full h-full object-contain"
+                    onError={() => setLogoError(true)}
+                    referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <BookOpen className="w-5 h-5 text-[#E0BE74]" />
+                  <BookOpen className="w-5 h-5 text-[#13294B]" />
                 )}
               </div>
               <div>

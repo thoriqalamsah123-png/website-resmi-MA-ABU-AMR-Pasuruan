@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { BlogspotIcon } from '../common/BrandIcons';
 import { SiteSettings } from '../../types';
+import { DEFAULT_ASSETS, resolveAssetUrl } from '../../utils/defaultAssets';
 
 interface Props {
   settings: SiteSettings;
@@ -38,7 +39,14 @@ export const Navbar: React.FC<Props> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const resolvedLogoUrl = resolveAssetUrl(settings.logoUrl, DEFAULT_ASSETS.logo);
+
+  useEffect(() => {
+    setLogoError(false);
+  }, [resolvedLogoUrl]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -89,16 +97,18 @@ export const Navbar: React.FC<Props> = ({
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-              className="w-11 h-11 rounded-lg bg-[#13294B] flex items-center justify-center text-white border border-[#B68D40]/40 group-hover:border-[#B68D40] transition-all overflow-hidden p-1.5"
+              className="w-12 h-12 rounded-full bg-white flex items-center justify-center border border-[#E2DDD3] group-hover:border-[#B68D40] shadow-xs transition-all overflow-hidden p-0.5 shrink-0"
             >
-              {settings.logoUrl ? (
+              {!logoError ? (
                 <img
-                  src={settings.logoUrl}
+                  src={resolvedLogoUrl}
                   alt={settings.schoolName}
                   className="w-full h-full object-contain"
+                  onError={() => setLogoError(true)}
+                  referrerPolicy="no-referrer"
                 />
               ) : (
-                <BookOpen className="w-5 h-5 text-[#E0BE74]" />
+                <BookOpen className="w-5 h-5 text-[#13294B]" />
               )}
             </motion.div>
 

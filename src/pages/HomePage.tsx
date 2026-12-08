@@ -280,16 +280,17 @@ export const HomePage: React.FC<Props> = ({ settings, onNavigate }) => {
               transition={{ duration: 0.75, delay: 0.15, ease: [0.16, 1, 0.3, 1] as const }}
               className="lg:col-span-5"
             >
-              <div className="bg-white p-3 rounded-xl border border-[#E2DDD3] shadow-[0_14px_34px_-16px_rgba(19,41,75,0.2)]">
-                <div className="rounded-lg overflow-hidden aspect-[4/3] bg-[#EFECE4] group">
+              <div className="bg-white p-2.5 sm:p-3 rounded-2xl border border-[#E2DDD3] shadow-[0_18px_40px_-18px_rgba(19,41,75,0.22)]">
+                <div className="relative rounded-xl overflow-hidden aspect-[4/3] bg-[#EFECE4] ring-1 ring-inset ring-[#13294B]/8 group">
                   <img
                     src={resolveAssetUrl(settings.heroImageUrl, DEFAULT_ASSETS.hero)}
-                    alt="Gedung Madrasah MA AZ ZAHRAH Kota Pasuruan"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    alt={`Lingkungan Kampus ${settings.schoolName}`}
+                    className="w-full h-full object-cover object-[56%_48%] contrast-[1.03] saturate-[1.04] group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                     referrerPolicy="no-referrer"
                   />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0B1B34]/20 via-transparent to-transparent" />
                 </div>
-                <div className="pt-3.5 pb-1 px-1 flex items-center justify-between gap-4 border-t border-[#EFECE4] mt-3">
+                <div className="pt-3.5 pb-1 px-1.5 flex items-center justify-between gap-4 border-t border-[#EFECE4] mt-3">
                   <div className="min-w-0">
                     <p className="font-editorial font-bold text-sm text-[#13294B] truncate">
                       Kampus {settings.schoolName}

@@ -1384,7 +1384,7 @@ export const StorageService = {
       ...merged,
       heroImageUrl: resolveAssetUrl(merged.heroImageUrl, DEFAULT_ASSETS.hero),
       headmasterPhotoUrl: resolveAssetUrl(merged.headmasterPhotoUrl, DEFAULT_ASSETS.principal),
-      logoUrl: merged.logoUrl ? resolveAssetUrl(merged.logoUrl, '') : '',
+      logoUrl: resolveAssetUrl(merged.logoUrl, DEFAULT_ASSETS.logo),
     };
   },
   updateSettings: (settings: SiteSettings) => {
